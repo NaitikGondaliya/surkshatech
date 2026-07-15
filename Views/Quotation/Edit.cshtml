@@ -1,0 +1,107 @@
+﻿@model SurkshaBillingSystem.Models.Quotation
+
+<h4>Edit Quotation</h4>
+
+<form asp-action="Edit" method="post">
+    <input type="hidden" asp-for="Id" />
+    <div class="mb-3">
+        <label>Customer Name</label>
+        <input asp-for="CustomerName" class="form-control" required />
+    </div>
+
+    <table class="table" id="itemsTable">
+        <thead>
+            <tr>
+                <th>Description</th>
+                <th>Qty</th>
+                <th>Rate</th>
+                <th>Tax %</th>
+                <th>Amount (incl. Tax)</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model.Items != null)
+            {
+                for (int i = 0; i < Model.Items.Count; i++)
+                {
+                    <tr>
+                        <td><input name="Items[@i].Description" value="@Model.Items[i].Description" class="form-control" /></td>
+                        <td><input name="Items[@i].Qty" type="number" value="@Model.Items[i].Qty" class="form-control qty" oninput="calc()" /></td>
+                        <td><input name="Items[@i].Rate" type="number" value="@Model.Items[i].Rate" class="form-control rate" oninput="calc()" /></td>
+                        <td><input name="Items[@i].TaxPercent" type="number" value="@Model.Items[i].TaxPercent" class="form-control tax" step="0.01" oninput="calc()" /></td>
+                        <td>
+                            <input name="Items[@i].Amount" value="@Model.Items[i].Amount" class="form-control amount" readonly />
+                            <input name="Items[@i].TaxAmount" type="hidden" value="@Model.Items[i].TaxAmount" class="taxAmount" />
+                            <div class="small text-muted rowTotal"></div>
+                        </td>
+                        <td><button type="button" class="btn btn-danger btn-sm" onclick="this.closest('tr').remove(); calc();">X</button></td>
+                    </tr>
+                }
+            }
+        </tbody>
+    </table>
+
+    <button type="button" class="btn btn-secondary" onclick="addRow()">+ Add Item</button>
+
+    <h5 class="mt-3">Total: ₹<span id="total">0</span></h5>
+
+    <button type="submit" class="btn btn-primary mt-3">Save Quotation</button>
+    <a asp-action="Index" class="btn btn-secondary mt-3">Cancel</a>
+</form>
+
+@section Scripts {
+    <script>
+        let index = @((Model.Items != null) ? Model.Items.Count : 0);
+
+        function addRow(data) {
+            data = data || {};
+            const taxDefault = (data.taxPercent !== undefined) ? data.taxPercent : 18;
+            const qty = data.qty || 1;
+            const rate = data.rate || 0;
+            const amount = data.amount || 0;
+            const row = `
+            <tr>
+                <td><input name="Items[${index}].Description" class="form-control" value="${data.description || ''}" /></td>
+                <td><input name="Items[${index}].Qty" type="number" class="form-control qty" value="${qty}" oninput="calc()" /></td>
+                <td><input name="Items[${index}].Rate" type="number" class="form-control rate" value="${rate}" oninput="calc()" /></td>
+                <td><input name="Items[${index}].TaxPercent" type="number" class="form-control tax" value="${taxDefault}" step="0.01" oninput="calc()" /></td>
+                <td>
+                    <input name="Items[${index}].Amount" class="form-control amount" readonly value="${amount}" />
+                    <input name="Items[${index}].TaxAmount" type="hidden" class="taxAmount" />
+                    <div class="small text-muted rowTotal"></div>
+                </td>
+                <td><button type="button" class="btn btn-danger btn-sm" onclick="this.closest('tr').remove(); calc();">X</button></td>
+            </tr>`;
+            document.querySelector("#itemsTable tbody").insertAdjacentHTML("beforeend", row);
+            index++;
+            calc();
+        }
+
+        function calc() {
+            let total = 0;
+            document.querySelectorAll("#itemsTable tbody tr").forEach(row => {
+                const qty = parseFloat(row.querySelector(".qty").value) || 0;
+                const rate = parseFloat(row.querySelector(".rate").value) || 0;
+                const taxPercent = parseFloat(row.querySelector(".tax").value) || 0;
+                const base = qty * rate;
+                const tax = base * (taxPercent / 100);
+                const rowTotal = base + tax;
+
+                const amountInput = row.querySelector(".amount");
+                const taxAmountInput = row.querySelector(".taxAmount");
+                const rowTotalEl = row.querySelector(".rowTotal");
+
+                if (amountInput) amountInput.value = base.toFixed(2);
+                if (taxAmountInput) taxAmountInput.value = tax.toFixed(2);
+                if (rowTotalEl) rowTotalEl.innerText = `Incl. Tax: ₹${rowTotal.toFixed(2)} (Tax ₹${tax.toFixed(2)})`;
+
+                total += rowTotal;
+            });
+            document.getElementById("total").innerText = total.toFixed(2);
+        }
+
+        // initialize totals on load
+        document.addEventListener("DOMContentLoaded", () => { calc(); });
+    </script>
+}

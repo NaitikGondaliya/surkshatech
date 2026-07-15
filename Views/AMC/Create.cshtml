@@ -1,0 +1,151 @@
+﻿@using SurkshaBillingSystem.Models
+@model AMC
+
+@{
+    ViewData["Title"] = "Create AMC";
+    var items = Model.Items ?? new List<AMCItem>();
+}
+
+<h2>@ViewData["Title"]</h2>
+
+<form asp-action="Create" method="post">
+    <div class="mb-3">
+        <label class="form-label">Customer Name</label>
+        <input asp-for="CustomerName" class="form-control" required />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">AMC Start Date</label>
+        <input asp-for="StartDate" type="date" class="form-control" required />
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">AMC End Date</label>
+        <input asp-for="EndDate" type="date" class="form-control" required />
+    </div>
+
+
+    <div class="mb-3">
+        <label class="form-label">Visit Frequency</label>
+        <select asp-for="VisitFrequency" class="form-select">
+            @foreach (var freq in new[] { "4 times/year", "2 times/year", "Every month" })
+            {
+                <option value="@freq" selected="@(Model.VisitFrequency == freq ? "selected" : null)">
+                    @freq
+                </option>
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label">Support Response</label>
+        <select asp-for="SupportResponse" class="form-select">
+            @foreach (var support in new[] { "Within 24 hrs", "Within 48 hrs" })
+            {
+                <option value="@support" selected="@(Model.SupportResponse == support ? "selected" : null)">
+                    @support
+                </option>
+            }
+        </select>
+    </div>
+
+    <h4>Items</h4>
+    <table class="table table-bordered" id="itemsTable">
+        <thead class="table-light">
+            <tr>
+                <th>Description</th>
+                <th>Type</th>
+                <th>Qty</th>
+                <th>Rate</th>
+                <th>Tax %</th>
+                <th>Amount (incl. Tax)</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <button type="button" class="btn btn-sm btn-secondary" id="addRow">Add Item</button>
+
+    <div class="mt-3">
+        <label class="form-label">Total Amount:</label>
+        <input asp-for="TotalAmount" id="totalAmount" class="form-control" readonly />
+    </div>
+
+    <div class="mt-3">
+        <button type="submit" class="btn btn-success">Save</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <script>
+        function calculateAmount(row) {
+            var type = row.find('.typeSelect').val();
+            var qty = parseFloat(row.find('.qty').val()) || 0;
+            var rate = parseFloat(row.find('.rate').val()) || 0;
+            var taxPercent = parseFloat(row.find('.tax').val()) || 0;
+            var base = 0;
+
+            if (type === "Qty") {
+                base = qty * rate;
+            } else if (type === "Lumpsum") {
+                base = rate;
+            }
+
+            var tax = base * (taxPercent / 100);
+            row.find('.amount').val(base.toFixed(2));
+            row.find('.taxAmount').val(tax.toFixed(2));
+            row.find('.rowTotal').text(`Incl. Tax: ₹${(base + tax).toFixed(2)} (Tax ₹${tax.toFixed(2)})`);
+        }
+
+        function calculateTotal() {
+            var total = 0;
+            $('#itemsTable tbody tr').each(function () {
+                var base = parseFloat($(this).find('.amount').val()) || 0;
+                var tax = parseFloat($(this).find('.taxAmount').val()) || 0;
+                total += (base + tax);
+            });
+            $('#totalAmount').val(total.toFixed(2));
+        }
+
+        $(document).ready(function () {
+            $('#addRow').click(function () {
+                var index = $('#itemsTable tbody tr').length;
+                var html = `<tr>
+                    <td><input name="Items[${index}].Description" class="form-control" /></td>
+                    <td>
+                        <select name="Items[${index}].Type" class="form-select typeSelect">
+                            <option value="Qty">Qty</option>
+                            <option value="Lumpsum">Lumpsum</option>
+                        </select>
+                    </td>
+                    <td><input type="number" name="Items[${index}].Qty" class="form-control qty" value="1" /></td>
+                    <td><input type="number" name="Items[${index}].Rate" class="form-control rate" /></td>
+                    <td><input type="number" name="Items[${index}].TaxPercent" class="form-control tax" value="18" step="0.01" /></td>
+                    <td>
+                        <input type="number" name="Items[${index}].Amount" class="form-control amount" readonly />
+                        <input type="hidden" name="Items[${index}].TaxAmount" class="taxAmount" />
+                        <div class="small text-muted rowTotal"></div>
+                    </td>
+                    <td><button type="button" class="btn btn-sm btn-danger removeRow">Remove</button></td>
+                </tr>`;
+                $('#itemsTable tbody').append(html);
+            });
+
+            $('#itemsTable').on('input change', '.qty, .rate, .typeSelect, .tax', function () {
+                var row = $(this).closest('tr');
+                calculateAmount(row);
+                calculateTotal();
+            });
+
+            $('#itemsTable').on('click', '.removeRow', function () {
+                $(this).closest('tr').remove();
+                calculateTotal();
+            });
+
+            // initial empty row
+            $('#addRow').click();
+        });
+    </script>
+}

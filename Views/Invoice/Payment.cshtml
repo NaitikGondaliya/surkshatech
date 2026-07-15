@@ -1,0 +1,28 @@
+﻿@model SurkshaBillingSystem.Models.Invoice
+
+@{
+    ViewData["Title"] = "Record Payment";
+}
+
+<h4>Record Payment for @Model.InvoiceNo (@Model.CustomerName)</h4>
+
+<div class="card p-3" style="max-width:400px;">
+    <dl>
+        <dt>Total</dt>
+        <dd>@($"₹{Model.TotalAmount:N2}")</dd>
+        <dt>Paid</dt>
+        <dd>@($"₹{Model.PaidAmount:N2}")</dd>
+        <dt>Pending</dt>
+        <dd>@($"₹{Model.PendingAmount:N2}")</dd>
+    </dl>
+
+    <form asp-action="Payment" method="post">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <div class="mb-3">
+            <label class="form-label">Amount to record</label>
+            <input class="form-control" type="number" step="0.01" name="amount" required min="0.01" max="@Model.PendingAmount" />
+        </div>
+        <button type="submit" class="btn btn-primary">Save Payment</button>
+        <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>

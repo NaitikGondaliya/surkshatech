@@ -1,0 +1,141 @@
+/* GLOBAL */
+body {
+    margin: 0;
+    background: #f5f7fb;
+    font-family: "Inter", "Segoe UI", sans-serif;
+    color: #111827;
+}
+
+/* LAYOUT */
+.app-wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 240px;
+    background: #ffffff;
+    border-right: 1px solid #e5e7eb;
+}
+
+.sidebar-header {
+    padding: 22px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+    .sidebar-header h5 {
+        margin: 0;
+        font-weight: 600;
+    }
+
+    .sidebar-header small {
+        color: #6b7280;
+    }
+
+.sidebar-menu {
+    list-style: none;
+    padding: 10px 0;
+    margin: 0;
+}
+
+    .sidebar-menu li a {
+        display: block;
+        padding: 12px 22px;
+        color: #374151;
+        text-decoration: none;
+        font-size: 15px;
+        border-radius: 8px;
+        margin: 4px 10px;
+    }
+
+        .sidebar-menu li a:hover {
+            background: #f3f4f6;
+        }
+
+        .sidebar-menu li a.active {
+            background: #eef2ff;
+            color: #6366f1;
+            font-weight: 500;
+        }
+
+/* MAIN */
+.main-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.topbar {
+    height: 64px;
+    background: #ffffff;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    padding: 0 28px;
+}
+
+.page-title {
+    font-weight: 600;
+    font-size: 18px;
+}
+
+.content-area {
+    padding: 28px;
+}
+
+/* CARDS */
+.stat-card {
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 12px 25px rgba(0,0,0,0.05);
+}
+
+.stat-title {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.stat-value {
+    font-size: 28px;
+    font-weight: 700;
+    margin-top: 6px;
+}
+
+/* TABLE */
+.table {
+    --bs-table-bg: transparent;
+}
+
+    .table thead {
+        color: #6b7280;
+        font-size: 14px;
+    }
+
+
+body.dark {
+    background: #0f172a;
+    color: #e5e7eb;
+}
+
+    body.dark .sidebar,
+    body.dark .topbar,
+    body.dark .stat-card {
+        background: #020617;
+        color: #e5e7eb;
+        border-color: #1e293b;
+    }
+
+    body.dark .sidebar-menu li a {
+        color: #cbd5f5;
+    }
+
+        body.dark .sidebar-menu li a.active {
+            background: #1e293b;
+            color: #818cf8;
+        }
+
+    body.dark table {
+        color: #e5e7eb;
+    }

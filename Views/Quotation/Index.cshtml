@@ -1,0 +1,52 @@
+﻿@model List<SurkshaBillingSystem.Models.Quotation>
+
+<h4>Quotations</h4>
+
+<a asp-action="Create" class="btn btn-primary mb-3">+ New Quotation</a>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Customer</th>
+            <th>Date</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var q in Model)
+        {
+            <tr>
+                <td>@q.CustomerName</td>
+                <td>@q.QuotationDate.ToShortDateString()</td>
+                <td>₹@q.TotalAmount</td>
+                <td>
+                    <span class="badge
+                            @(q.Status == "Draft" ? "bg-warning" :
+                                                    q.Status == "Finalized" ? "bg-primary" : "bg-success")">
+                    @q.Status
+                </span>
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@q.Id" class="btn btn-sm btn-secondary">Edit</a>
+
+                @if (q.Status == "Billed")
+                    {
+                        <a asp-action="GenerateInvoice" asp-route-id="@q.Id" class="btn btn-sm btn-success">Generate Invoice</a>
+                    }
+
+                @if (q.Status == "Draft")
+                    {
+                        <a asp-action="Finalize" asp-route-id="@q.Id" class="btn btn-sm btn-primary">Finalize</a>
+                    }
+                    else if (q.Status == "Finalized")
+                    {
+                        <a asp-action="Bill" asp-route-id="@q.Id" class="btn btn-sm btn-success">Bill</a>
+                    }
+                    <a asp-action="PrintPdf" asp-route-id="@q.Id" class="btn btn-sm btn-dark">PDF</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

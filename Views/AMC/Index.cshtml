@@ -1,0 +1,55 @@
+﻿@model IEnumerable<SurkshaBillingSystem.Models.AMC>
+@{
+    ViewData["Title"] = "AMC List";
+}
+
+<h2>AMC List</h2>
+
+<p>
+    <a class="btn btn-primary" asp-action="Create">Create New AMC</a>
+</p>
+
+<table class="table table-bordered table-hover">
+    <thead class="table-light">
+        <tr>
+            <th>AMC No</th>
+            <th>Customer</th>
+            <th>Date</th>
+            <th>Total Amount</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var amc in Model)
+        {
+            <tr>
+                <td>@amc.AMCNo</td>
+                <td>@amc.CustomerName</td>
+                <td>@amc.AMCDate.ToString("dd MMM yyyy")</td>
+                <td>₹@amc.TotalAmount</td>
+                <td>
+                    <span class="badge
+                    @(amc.Status == "Draft" ? "bg-secondary" :
+                                            amc.Status == "Finalised" ? "bg-primary" : "bg-success")">
+                    @amc.Status
+                </span>
+            </td>
+            <td>
+                <a class="btn btn-sm btn-info" asp-action="Edit" asp-route-id="@amc.Id">Edit</a>
+                <a class="btn btn-sm btn-danger" asp-action="Delete" asp-route-id="@amc.Id"
+                   onclick="return confirm('Are you sure?')">Delete</a>
+                @if (amc.Status == "Draft")
+                    {
+                        <a class="btn btn-sm btn-primary" asp-action="Finalize" asp-route-id="@amc.Id">Finalize</a>
+                    }
+                    @if (amc.Status == "Finalised")
+                    {
+                        <a class="btn btn-sm btn-success" asp-action="Bill" asp-route-id="@amc.Id">Bill</a>
+                    }
+                    <a class="btn btn-sm btn-secondary" asp-action="PrintPdf" asp-route-id="@amc.Id">PDF</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

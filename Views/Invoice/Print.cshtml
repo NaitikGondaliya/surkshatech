@@ -1,0 +1,63 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Invoice Print</title>
+    <style>
+        body {
+            font-family: Arial;
+            padding: 40px;
+        }
+
+        .invoice-box {
+            max-width: 800px;
+            margin: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            text-align: left;
+        }
+
+        .total {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body onload="window.print()">
+
+    <div class="invoice-box">
+        <h2>INVOICE</h2>
+        <p>Invoice No: INV-1001</p>
+        <p>Date: 10 Jan 2026</p>
+
+        <table>
+            <tr>
+                <th>Description</th>
+                <th>Amount</th>
+            </tr>
+            <tr>
+                <td>Service Charges</td>
+                <td>₹18,000</td>
+            </tr>
+            <tr class="total">
+                <td>Total</td>
+                <td>₹18,000</td>
+            </tr>
+        </table>
+    </div>
+
+</body>
+</html>

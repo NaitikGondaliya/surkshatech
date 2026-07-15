@@ -1,0 +1,96 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Surksha Billing</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+
+    @{
+        var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    }
+
+    <div class="app-wrapper">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h5>Surksha</h5>
+                <small>Billing System</small>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li>
+                    <a asp-controller="Home" asp-action="Index"
+                       class="@(currentController == "Home" ? "active" : "")">
+                        Dashboard
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="Quotation" asp-action="Index"
+                       class="@(currentController == "Quotation" ? "active" : "")">
+                        Quotation
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="AMC" asp-action="Index"
+                       class="@(currentController == "AMC" ? "active" : "")">
+                        AMC
+                    </a>
+                </li>
+                <li>
+                    <a asp-controller="Invoice" asp-action="Index"
+                       class="@(currentController == "Invoice" ? "active" : "")">
+                        Invoice
+                    </a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            <div class="topbar d-flex align-items-center">
+                <span class="page-title">@ViewData["Title"]</span>
+                <button id="themeToggle" class="btn btn-sm btn-light ms-auto">
+                    🌗
+                </button>
+            </div>
+
+            <div class="content-area">
+                @RenderBody()
+            </div>
+        </main>
+
+    </div>
+
+    <!-- REQUIRED SCRIPTS -->
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <!-- RENDER OPTIONAL SCRIPTS FROM VIEWS -->
+    @await RenderSectionAsync("Scripts", required: false)
+
+    <!-- THEME TOGGLE SCRIPT -->
+    <script>
+        const toggle = document.getElementById("themeToggle");
+        const body = document.body;
+
+        // Apply saved theme on load
+        if (localStorage.getItem("theme") === "dark") {
+            body.classList.add("dark");
+        }
+
+        // Toggle theme on click
+        toggle.addEventListener("click", () => {
+            body.classList.toggle("dark");
+            localStorage.setItem("theme",
+                body.classList.contains("dark") ? "dark" : "light");
+        });
+    </script>
+</body>
+</html>
